@@ -20,7 +20,7 @@
     </p>
     <div class="lp-actions">
         <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
-        <a href="#how-it-works" class="lp-btn">See how it works</a>
+        <button type="button" class="lp-btn" id="how-it-works-open">See how it works</button>
     </div>
 
     <div class="lp-window">
@@ -59,9 +59,16 @@
             </div>
         </div>
     </div>
-
-    <div id="how-it-works"></div>
 </section>
+
+<!-- Replace data-video-url with the real video. Use the /embed/ form of the YouTube link. -->
+<dialog class="lp-modal" id="how-it-works-modal" aria-label="How Spendly works"
+        data-video-url="https://www.youtube.com/embed/aqz-KE-bpKQ">
+    <div class="lp-modal-inner">
+        <button type="button" class="lp-modal-close" aria-label="Close video">&times;</button>
+        <div class="lp-modal-video"></div>
+    </div>
+</dialog>
 
 <section class="features">
     <div class="features-inner">
@@ -91,4 +98,38 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const modal = document.getElementById('how-it-works-modal');
+        const video = modal.querySelector('.lp-modal-video');
+
+        document.getElementById('how-it-works-open').addEventListener('click', function () {
+            const player = document.createElement('iframe');
+            player.src = modal.dataset.videoUrl;
+            player.title = 'How Spendly works';
+            player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+            player.allowFullscreen = true;
+            player.referrerPolicy = 'strict-origin-when-cross-origin';
+            video.replaceChildren(player);
+            modal.showModal();
+        });
+
+        modal.querySelector('.lp-modal-close').addEventListener('click', function () {
+            modal.close();
+        });
+
+        // The content fills the dialog, so a click on the dialog itself is a click outside it.
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) modal.close();
+        });
+
+        // Runs however the modal is closed, including Escape. Removing the player stops the video.
+        modal.addEventListener('close', function () {
+            video.replaceChildren();
+        });
+    })();
+</script>
 {% endblock %}
