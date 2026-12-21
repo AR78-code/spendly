@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -112,6 +112,63 @@ def display_date(value):
     return datetime.strptime(value, "%Y-%m-%d").strftime("%d %b %Y")
 
 
+def _parse_date(raw):
+    """Return (value, invalid) for a YYYY-MM-DD query parameter.
+
+    Missing or empty -> (None, False); a real calendar date in years
+    1900-9999 -> (raw, False); anything else -> (None, True).
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        return None, False
+    try:
+        parsed = datetime.strptime(raw, "%Y-%m-%d")
+    except ValueError:
+        return None, True
+    # strptime accepts e.g. "2026-1-5"; require the canonical form.
+    if parsed.strftime("%Y-%m-%d") != raw:
+        return None, True
+    if not 1900 <= parsed.year <= 9999:
+        return None, True
+    return raw, False
+
+
+def _resolve_date_filter(args):
+    """Return (start, end, error) for the profile page's date filter.
+
+    Invalid values are dropped; a start after the end drops both.
+    """
+    start, start_invalid = _parse_date(args.get("start"))
+    end, end_invalid = _parse_date(args.get("end"))
+    if start and end and start > end:
+        return None, None, "Start date must be on or before end date."
+    if start_invalid or end_invalid:
+        return start, end, "Invalid date ignored."
+    return start, end, None
+
+
+def _date_presets(start, end):
+    """Quick-range links for the profile filter, computed from today."""
+    today = date.today()
+    today_iso = today.isoformat()
+    month_start = today.replace(day=1).isoformat()
+    thirty_days_ago = (today - timedelta(days=29)).isoformat()
+    ranges = [
+        ("This month", month_start, today_iso),
+        ("Last 30 days", thirty_days_ago, today_iso),
+        ("All time", None, None),
+    ]
+    presets = []
+    for label, p_start, p_end in ranges:
+        params = {"start": p_start, "end": p_end} if p_start else {}
+        presets.append({
+            "label": label,
+            "url": url_for("profile", **params),
+            "active": (p_start, p_end) == (start, end),
+        })
+    return presets
+
+
 @app.route("/profile")
 def profile():
     if "user_id" not in session:
@@ -124,9 +181,15 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
-    recent_expenses = get_recent_transactions(user_id)
-    stats = get_summary_stats(user_id)
-    category_breakdown = get_category_breakdown(user_id)
+    start, end, filter_error = _resolve_date_filter(request.args)
+
+    recent_expenses = get_recent_transactions(
+        user_id, start_date=start, end_date=end
+    )
+    stats = get_summary_stats(user_id, start_date=start, end_date=end)
+    category_breakdown = get_category_breakdown(
+        user_id, start_date=start, end_date=end
+    )
 
     return render_template(
         "profile.html",
@@ -134,6 +197,11 @@ def profile():
         stats=stats,
         recent_expenses=recent_expenses,
         category_breakdown=category_breakdown,
+        filter_start=start,
+        filter_end=end,
+        is_filtered=bool(start or end),
+        filter_error=filter_error,
+        presets=_date_presets(start, end),
     )
 
 
