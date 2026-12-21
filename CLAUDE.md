@@ -17,15 +17,15 @@ venv/bin/python -m pytest                                          # all tests
 venv/bin/python -m pytest path/to/test_file.py::test_name          # one test
 ```
 
-pytest and pytest-flask are in `requirements.txt`, but no tests exist yet. No linter or build step is configured.
+Tests live in `tests/`. `tests/conftest.py` points `database.db.DB_PATH` at a temporary file before importing `app`, and reseeds it for every test, so tests never touch `expense_tracker.db`. Fixtures: `client`, `logged_in_client` (demo user), `demo_user_id`, `empty_user_id`. No linter or build step is configured.
 
 ## Current state
 
 - All routes are in `app.py`. The landing, terms and privacy pages render templates. `/expenses/...` still return placeholder strings.
-- `/profile` (Step 4) redirects signed-out users to `/login` and renders `profile.html` with hardcoded sample data (`user`, `stats`, `recent_expenses`, `category_breakdown`) built in the route, shaped like the future queries. A `display_date` template filter formats `YYYY-MM-DD` as "21 Dec 2026". The navbar user name links to `/profile`.
+- `/profile` (Steps 4–5) redirects signed-out users to `/login`, clears the session and redirects if the session's user no longer exists, and renders `profile.html` with the signed-in user's real data from `database/queries.py`: `user` (name, email, `member_since` as "Month YYYY"), `stats` (all-time `total_spent`, `transaction_count`, `top_category` by amount, or "—"), `recent_expenses` (10 newest) and `category_breakdown` (`name`, `amount`, `pct`, largest first, pcts summing to exactly 100). A `display_date` template filter formats `YYYY-MM-DD` as "21 Dec 2026". The navbar user name links to `/profile`.
 - Registration (Step 2), login and logout (Step 3) work. `/register` creates a user and redirects to `/login`. `/login` checks the password with `check_password_hash`, stores `user_id` and `user_name` in Flask's `session`, and redirects to `/profile`. `/logout` clears the session. Signed-in users visiting `/login` or `/register` are redirected to `/profile`. The navbar in `base.html` switches on `session.user_id`.
 - `app.secret_key` comes from the `SECRET_KEY` environment variable, with a development-only fallback.
-- `database/db.py` implements `get_db()`, `init_db()`, `seed_db()` (demo user `demo@spendly.com` / `demo123` plus sample expenses, only on an empty database), `create_user()` and `get_user_by_email()`. All SQL lives there. The gitignored database file is `expense_tracker.db`.
+- `database/db.py` implements `get_db()`, `init_db()`, `seed_db()` (demo user `demo@spendly.com` / `demo123` plus sample expenses, only on an empty database), `create_user()` and `get_user_by_email()`. `database/queries.py` holds the read-only profile queries (`get_user_by_id()`, `get_recent_transactions()`, `get_summary_stats()`, `get_category_breakdown()`); it has no Flask imports, and every query filters by `user_id`. All SQL lives in these two files, never in `app.py`. The gitignored database file is `expense_tracker.db`.
 
 ## Frontend structure
 

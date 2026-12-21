@@ -68,11 +68,11 @@
                 {% for row in category_breakdown %}
                 <li class="pf-cat-row">
                     <div class="pf-cat-head">
-                        <span class="pf-cat-name">{{ row.category }}</span>
-                        <span class="pf-cat-amount">{{ "₹{:,.2f}".format(row.amount) }} · {{ row.percent }}%</span>
+                        <span class="pf-cat-name">{{ row.name }}</span>
+                        <span class="pf-cat-amount">{{ "₹{:,.2f}".format(row.amount) }} · {{ row.pct }}%</span>
                     </div>
                     <div class="pf-bar" aria-hidden="true">
-                        <div class="pf-bar-fill" style="width: {{ row.percent }}%"></div>
+                        <div class="pf-bar-fill" style="width: {{ row.pct }}%"></div>
                     </div>
                 </li>
                 {% endfor %}
