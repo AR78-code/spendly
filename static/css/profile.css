@@ -1,0 +1,229 @@
+/* ------------------------------------------------------------------ */
+/* Profile page                                                        */
+/* ------------------------------------------------------------------ */
+
+.pf-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.pf-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+.pf-card-title {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
+
+.pf-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.pf-avatar {
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pf-identity { min-width: 0; }
+
+.pf-name {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.pf-email {
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.pf-since {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Stats                                                               */
+/* ------------------------------------------------------------------ */
+
+.pf-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.pf-stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+}
+
+.pf-stat-value {
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.pf-stat-value--total {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Recent transactions + breakdown                                     */
+/* ------------------------------------------------------------------ */
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.pf-tx-list,
+.pf-cat-list { list-style: none; }
+
+.pf-tx {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border-soft);
+}
+
+.pf-tx:first-child { border-top: none; padding-top: 0; }
+.pf-tx:last-child { padding-bottom: 0; }
+
+.pf-tx-main { min-width: 0; }
+
+.pf-tx-desc {
+    font-weight: 500;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pf-tx-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+}
+
+.pf-tx-amount {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Category badges: the name is always shown, so colours may repeat. */
+.pf-badge {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+}
+
+.pf-cat-food { background: var(--accent-2-light); color: var(--accent-2); }
+.pf-cat-transport,
+.pf-cat-shopping { background: var(--accent-light); color: var(--accent); }
+.pf-cat-health { background: var(--danger-light); color: var(--danger); }
+
+.pf-cat-row + .pf-cat-row { margin-top: 1rem; }
+
+.pf-cat-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.pf-cat-name { color: var(--ink); font-weight: 500; }
+
+.pf-cat-amount {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.pf-bar {
+    height: 0.5rem;
+    background: var(--paper-warm);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.pf-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-sm);
+}
+
+.pf-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.pf-empty-title { font-weight: 600; color: var(--ink); }
+.pf-empty-body { font-size: 0.9rem; color: var(--ink-muted); }
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+    .pf-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .pf-page { padding: 2rem 1rem; gap: 1rem; }
+    .pf-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .pf-stats { grid-template-columns: 1fr; }
+    .pf-card { padding: 1rem; }
+    .pf-tx-desc { white-space: normal; }
+}
