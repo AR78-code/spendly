@@ -1,11 +1,20 @@
 import os
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_user_by_email, init_db, seed_db
+from database.db import (
+    CATEGORIES,
+    create_expense,
+    create_user,
+    get_user_by_email,
+    init_db,
+    seed_db,
+)
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -15,6 +24,11 @@ from database.queries import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+# Browsers won't send the session cookie on cross-site POSTs, which blocks
+# most CSRF attempts until the forms get their own CSRF tokens.
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# No form in the app needs more than a few KB; reject anything bigger (413).
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 with app.app_context():
     init_db()
@@ -169,17 +183,121 @@ def _date_presets(start, end):
     return presets
 
 
+def _current_user():
+    """Return the signed-in user's row, or None if nobody is signed in.
+
+    If the session points at a user who no longer exists (e.g. the database
+    was reset), the session is cleared and None is returned.
+    """
+    user_id = session.get("user_id")
+    if user_id is None:
+        return None
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+    return user
+
+
+# ------------------------------------------------------------------ #
+# Expense form helpers                                                #
+# ------------------------------------------------------------------ #
+
+MAX_AMOUNT = Decimal("10000000")
+MAX_DESCRIPTION = 200
+
+# Plain ASCII digits with an optional decimal part: "250", "250.5", "12.300".
+# Rejects what Decimal() would otherwise accept, like "1e3", "1_000" or "١٢".
+_AMOUNT_FORMAT = re.compile(r"[0-9]+(\.[0-9]+)?")
+
+
+def _parse_amount(raw):
+    """Return the amount as a Decimal, or None if it is not a valid amount.
+
+    Valid means a plain decimal number greater than 0, at most MAX_AMOUNT,
+    with at most 2 decimal places.
+    """
+    raw = (raw or "").strip()
+    if not _AMOUNT_FORMAT.fullmatch(raw):
+        return None
+    amount = Decimal(raw)
+    if amount <= 0 or amount > MAX_AMOUNT:
+        return None
+    # "12.30" and "12.300" are fine; "12.345" is not.
+    if amount != amount.quantize(Decimal("0.01")):
+        return None
+    return amount
+
+
+def _validate_expense(form, today):
+    """Check the add-expense form, stopping at the first problem.
+
+    Returns (values, clean, error):
+    - `values` holds the submitted strings, for re-filling the form;
+    - `clean` is a dict ready for create_expense(), or None on error;
+    - `error` is None, or a (field, message) pair naming the bad field.
+    """
+    values = {
+        "amount": form.get("amount", "").strip(),
+        "category": form.get("category", ""),
+        "date": form.get("date", "").strip(),
+        "description": form.get("description", "").strip(),
+    }
+
+    amount = _parse_amount(values["amount"])
+    if amount is None:
+        return values, None, (
+            "amount",
+            "Enter an amount greater than 0, with at most 2 decimal places.",
+        )
+
+    if values["category"] not in CATEGORIES:
+        return values, None, ("category", "Choose a category from the list.")
+
+    expense_date, _ = _parse_date(values["date"])
+    if expense_date is None:
+        return values, None, ("date", "Enter a valid date.")
+    # Both are canonical YYYY-MM-DD strings, which compare in date order.
+    if expense_date > today.isoformat():
+        return values, None, ("date", "The date can't be in the future.")
+
+    if len(values["description"]) > MAX_DESCRIPTION:
+        return values, None, (
+            "description",
+            f"Description must be {MAX_DESCRIPTION} characters or fewer.",
+        )
+
+    clean = {
+        # _parse_amount already allows at most 2 decimal places.
+        "amount": float(amount),
+        "category": values["category"],
+        "date": expense_date,
+        "description": values["description"] or None,
+    }
+    return values, clean, None
+
+
+def _render_expense_form(values, today, error=None):
+    """Render the expense form; status 400 when re-shown with an error."""
+    error_field, error_message = error or (None, None)
+    return render_template(
+        "add_expense.html",
+        form=values,
+        categories=CATEGORIES,
+        today=today.isoformat(),
+        max_amount=MAX_AMOUNT,
+        max_description=MAX_DESCRIPTION,
+        error=error_message,
+        error_field=error_field,
+    ), 400 if error else 200
+
+
 @app.route("/profile")
 def profile():
-    if "user_id" not in session:
+    user = _current_user()
+    if user is None:
         return redirect(url_for("login"))
 
     user_id = session["user_id"]
-    user = get_user_by_id(user_id)
-    if user is None:
-        # The session outlived its user (e.g. the database was reset).
-        session.clear()
-        return redirect(url_for("login"))
 
     start, end, filter_error = _resolve_date_filter(request.args)
 
@@ -216,13 +334,37 @@ def privacy():
 
 
 # ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
+# Expenses                                                            #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/add")
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if _current_user() is None:
+        return redirect(url_for("login"))
 
+    today = date.today()
+
+    if request.method == "GET":
+        blank = {
+            "amount": "",
+            "category": "",
+            "date": today.isoformat(),
+            "description": "",
+        }
+        return _render_expense_form(blank, today)
+
+    values, clean, error = _validate_expense(request.form, today)
+    if error:
+        return _render_expense_form(values, today, error)
+
+    create_expense(session["user_id"], **clean)
+    flash("Expense added.")
+    return redirect(url_for("profile"))
+
+
+# ------------------------------------------------------------------ #
+# Placeholder routes — students will implement these                  #
+# ------------------------------------------------------------------ #
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):
@@ -235,4 +377,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)

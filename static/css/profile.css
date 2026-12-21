@@ -71,6 +71,31 @@
     color: var(--ink-muted);
 }
 
+.pf-add-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-sm);
+    transition: background 0.2s;
+}
+
+.pf-add-btn:hover { background: var(--accent); }
+
+/* Confirmation after adding an expense */
+.pf-flash {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
 /* ------------------------------------------------------------------ */
 /* Stats                                                               */
 /* ------------------------------------------------------------------ */
@@ -212,6 +237,16 @@
 .pf-empty-title { font-weight: 600; color: var(--ink); }
 .pf-empty-body { font-size: 0.9rem; color: var(--ink-muted); }
 
+.pf-empty-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+}
+
+.pf-empty-link:hover { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ */
 /* Date filter                                                         */
 /* ------------------------------------------------------------------ */
@@ -317,6 +352,7 @@
 @media (max-width: 600px) {
     .pf-page { padding: 2rem 1rem; gap: 1rem; }
     .pf-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .pf-add-btn { margin-left: 0; }
     .pf-stats { grid-template-columns: 1fr; }
     .pf-card { padding: 1rem; }
     .pf-tx-desc { white-space: normal; }
