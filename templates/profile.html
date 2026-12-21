@@ -17,7 +17,12 @@
             <p class="pf-email">{{ user.email }}</p>
             <p class="pf-since">Member since {{ user.member_since }}</p>
         </div>
+        <a href="{{ url_for('add_expense') }}" class="pf-add-btn"><span aria-hidden="true">+</span> Add expense</a>
     </header>
+
+    {% for message in get_flashed_messages() %}
+    <p class="pf-flash" role="status">{{ message }}</p>
+    {% endfor %}
 
     <section class="pf-card" aria-labelledby="pf-filter-title">
         <h2 class="pf-card-title" id="pf-filter-title">Date range</h2>
@@ -97,6 +102,7 @@
                 {% else %}
                 <p class="pf-empty-title">No expenses yet</p>
                 <p class="pf-empty-body">Expenses you add will show up here.</p>
+                <a href="{{ url_for('add_expense') }}" class="pf-empty-link">Add your first expense</a>
                 {% endif %}
             </div>
             {% endif %}
