@@ -19,6 +19,42 @@
         </div>
     </header>
 
+    <section class="pf-card" aria-labelledby="pf-filter-title">
+        <h2 class="pf-card-title" id="pf-filter-title">Date range</h2>
+        <form class="pf-filter-form" method="get" action="{{ url_for('profile') }}">
+            <div class="pf-filter-field">
+                <label for="pf-filter-start">From</label>
+                <input class="pf-filter-input" type="date" id="pf-filter-start" name="start" value="{{ filter_start or '' }}">
+            </div>
+            <div class="pf-filter-field">
+                <label for="pf-filter-end">To</label>
+                <input class="pf-filter-input" type="date" id="pf-filter-end" name="end" value="{{ filter_end or '' }}">
+            </div>
+            <button class="pf-filter-btn" type="submit">Apply</button>
+        </form>
+        <nav class="pf-filter-presets" aria-label="Quick date ranges">
+            {% for preset in presets %}
+            <a class="pf-filter-preset{% if preset.active %} pf-filter-preset--active{% endif %}"
+               href="{{ preset.url }}"
+               {%- if preset.active %} aria-current="true"{% endif %}>{{ preset.label }}</a>
+            {% endfor %}
+        </nav>
+        <p class="pf-filter-range">
+            {%- if filter_start and filter_end -%}
+                Showing {{ filter_start|display_date }} – {{ filter_end|display_date }}
+            {%- elif filter_start -%}
+                Showing from {{ filter_start|display_date }}
+            {%- elif filter_end -%}
+                Showing up to {{ filter_end|display_date }}
+            {%- else -%}
+                Showing all time
+            {%- endif -%}
+        </p>
+        {% if filter_error %}
+        <p class="pf-filter-error" role="status">{{ filter_error }}</p>
+        {% endif %}
+    </section>
+
     <div class="pf-stats">
         <div class="pf-card pf-stat">
             <p class="pf-stat-label">Total spent</p>
@@ -55,8 +91,13 @@
             </ul>
             {% else %}
             <div class="pf-empty">
+                {% if is_filtered %}
+                <p class="pf-empty-title">No expenses in this period</p>
+                <p class="pf-empty-body">Try a wider date range.</p>
+                {% else %}
                 <p class="pf-empty-title">No expenses yet</p>
                 <p class="pf-empty-body">Expenses you add will show up here.</p>
+                {% endif %}
             </div>
             {% endif %}
         </section>
@@ -79,7 +120,7 @@
             </ul>
             {% else %}
             <div class="pf-empty">
-                <p class="pf-empty-title">Nothing to break down yet</p>
+                <p class="pf-empty-title">{% if is_filtered %}No expenses in this period{% else %}Nothing to break down yet{% endif %}</p>
             </div>
             {% endif %}
         </section>
