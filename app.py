@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -99,6 +100,53 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.template_filter("display_date")
+def display_date(value):
+    """Format a YYYY-MM-DD string as e.g. '21 Dec 2026'."""
+    return datetime.strptime(value, "%Y-%m-%d").strftime("%d %b %Y")
+
+
+@app.route("/profile")
+def profile():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    # Hardcoded sample data, shaped like the real queries will return it.
+    user = {
+        "name": session["user_name"],
+        "email": "demo@spendly.com",
+        "member_since": "January 2026",
+    }
+    stats = {
+        "total_spent": 6389.25,
+        "transaction_count": 8,
+        "top_category": "Shopping",
+    }
+    recent_expenses = [
+        {"date": "2026-12-21", "description": "Dinner with friends", "category": "Food", "amount": 320.00},
+        {"date": "2026-12-18", "description": "Gift wrapping and card", "category": "Other", "amount": 250.75},
+        {"date": "2026-12-15", "description": "New pair of shoes", "category": "Shopping", "amount": 2299.00},
+        {"date": "2026-12-12", "description": "Movie tickets", "category": "Entertainment", "amount": 499.00},
+        {"date": "2026-12-08", "description": "Pharmacy - medicines", "category": "Health", "amount": 600.00},
+    ]
+    category_breakdown = [
+        {"category": "Shopping", "amount": 2299.00, "percent": 36},
+        {"category": "Bills", "amount": 1850.50, "percent": 29},
+        {"category": "Food", "amount": 770.00, "percent": 12},
+        {"category": "Health", "amount": 600.00, "percent": 9},
+        {"category": "Entertainment", "amount": 499.00, "percent": 8},
+        {"category": "Other", "amount": 250.75, "percent": 4},
+        {"category": "Transport", "amount": 120.00, "percent": 2},
+    ]
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        recent_expenses=recent_expenses,
+        category_breakdown=category_breakdown,
+    )
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -112,11 +160,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="pf-page">
+
+    <header class="pf-card pf-header">
+        <div class="pf-avatar" aria-hidden="true">{{ user.name[0]|upper }}</div>
+        <div class="pf-identity">
+            <h1 class="pf-name">{{ user.name }}</h1>
+            <p class="pf-email">{{ user.email }}</p>
+            <p class="pf-since">Member since {{ user.member_since }}</p>
+        </div>
+    </header>
+
+    <div class="pf-stats">
+        <div class="pf-card pf-stat">
+            <p class="pf-stat-label">Total spent</p>
+            <p class="pf-stat-value pf-stat-value--total">{{ "₹{:,.2f}".format(stats.total_spent) }}</p>
+        </div>
+        <div class="pf-card pf-stat">
+            <p class="pf-stat-label">Transactions</p>
+            <p class="pf-stat-value">{{ stats.transaction_count }}</p>
+        </div>
+        <div class="pf-card pf-stat">
+            <p class="pf-stat-label">Top category</p>
+            <p class="pf-stat-value">{{ stats.top_category }}</p>
+        </div>
+    </div>
+
+    <div class="pf-grid">
+
+        <section class="pf-card pf-recent" aria-labelledby="pf-recent-title">
+            <h2 class="pf-card-title" id="pf-recent-title">Recent transactions</h2>
+            {% if recent_expenses %}
+            <ul class="pf-tx-list">
+                {% for expense in recent_expenses %}
+                <li class="pf-tx">
+                    <div class="pf-tx-main">
+                        <p class="pf-tx-desc">{{ expense.description }}</p>
+                        <p class="pf-tx-meta">
+                            <time datetime="{{ expense.date }}">{{ expense.date|display_date }}</time>
+                            <span class="pf-badge pf-cat-{{ expense.category|lower }}">{{ expense.category }}</span>
+                        </p>
+                    </div>
+                    <p class="pf-tx-amount">{{ "₹{:,.2f}".format(expense.amount) }}</p>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="pf-empty">
+                <p class="pf-empty-title">No expenses yet</p>
+                <p class="pf-empty-body">Expenses you add will show up here.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="pf-card pf-breakdown" aria-labelledby="pf-breakdown-title">
+            <h2 class="pf-card-title" id="pf-breakdown-title">Spending by category</h2>
+            {% if category_breakdown %}
+            <ul class="pf-cat-list">
+                {% for row in category_breakdown %}
+                <li class="pf-cat-row">
+                    <div class="pf-cat-head">
+                        <span class="pf-cat-name">{{ row.category }}</span>
+                        <span class="pf-cat-amount">{{ "₹{:,.2f}".format(row.amount) }} · {{ row.percent }}%</span>
+                    </div>
+                    <div class="pf-bar" aria-hidden="true">
+                        <div class="pf-bar-fill" style="width: {{ row.percent }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="pf-empty">
+                <p class="pf-empty-title">Nothing to break down yet</p>
+            </div>
+            {% endif %}
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}
