@@ -28,6 +28,23 @@ def get_db():
     return conn
 
 
+def create_user(name, email, password):
+    """Insert a new user with a hashed password and return their id.
+
+    Raises sqlite3.IntegrityError if the email is already registered.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they don't exist. Safe to call repeatedly."""
     conn = get_db()
