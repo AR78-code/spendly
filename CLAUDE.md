@@ -21,9 +21,10 @@ pytest and pytest-flask are in `requirements.txt`, but no tests exist yet. No li
 
 ## Current state
 
-- All routes are in `app.py`. The landing, login, register, terms and privacy pages render templates. `/logout`, `/profile` and `/expenses/...` return placeholder strings.
-- `login.html` and `register.html` POST to `/login` and `/register`, but those routes accept only GET, so submitting returns 405. Both templates already display an `error` variable if the route passes one.
-- `database/db.py` contains only comments specifying what to write: `get_db()` (SQLite connection with `row_factory` and foreign keys enabled), `init_db()` (`CREATE TABLE IF NOT EXISTS`) and `seed_db()` (development sample data). The gitignored database file is `expense_tracker.db`.
+- All routes are in `app.py`. The landing, terms and privacy pages render templates. `/profile` and `/expenses/...` still return placeholder strings.
+- Registration (Step 2), login and logout (Step 3) work. `/register` creates a user and redirects to `/login`. `/login` checks the password with `check_password_hash`, stores `user_id` and `user_name` in Flask's `session`, and redirects to `/profile`. `/logout` clears the session. Signed-in users visiting `/login` or `/register` are redirected to `/profile`. The navbar in `base.html` switches on `session.user_id`.
+- `app.secret_key` comes from the `SECRET_KEY` environment variable, with a development-only fallback.
+- `database/db.py` implements `get_db()`, `init_db()`, `seed_db()` (demo user `demo@spendly.com` / `demo123` plus sample expenses, only on an empty database), `create_user()` and `get_user_by_email()`. All SQL lives there. The gitignored database file is `expense_tracker.db`.
 
 ## Frontend structure
 

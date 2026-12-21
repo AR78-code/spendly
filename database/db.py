@@ -45,6 +45,18 @@ def create_user(name, email, password):
         conn.close()
 
 
+def get_user_by_email(email):
+    """Return the user row for this email, or None if there is no such user."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, name, email, password_hash FROM users WHERE email = ?",
+            (email,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they don't exist. Safe to call repeatedly."""
     conn = get_db()
