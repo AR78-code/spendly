@@ -1,4 +1,4 @@
-"""Read-only query helpers for the profile page.
+"""Read-only query helpers for the profile and expense pages.
 
 Each helper opens its own connection with get_db(), closes it before
 returning, and filters every query by user_id. No Flask imports here.
@@ -46,13 +46,40 @@ def get_user_by_id(user_id):
     }
 
 
+def get_expense(expense_id, user_id):
+    """Return one expense as a dict (id, amount, category, date, description).
+
+    Returns None if there is no such expense or it belongs to another user,
+    so callers can't tell the two cases apart.
+    """
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "amount": float(row["amount"]),
+        "category": row["category"],
+        "date": row["date"],
+        "description": row["description"],
+    }
+
+
 def get_recent_transactions(user_id, limit=10, *, start_date=None, end_date=None):
-    """Return the user's newest expenses as dicts (date, description, category, amount)."""
+    """Return the user's newest expenses as dicts (id, date, description, category, amount)."""
     date_sql, date_params = _date_clause(start_date, end_date)
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             f"WHERE user_id = ?{date_sql} ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *date_params, limit),
         ).fetchall()
@@ -61,6 +88,7 @@ def get_recent_transactions(user_id, limit=10, *, start_date=None, end_date=None
 
     return [
         {
+            "id": row["id"],
             "date": row["date"],
             "description": row["description"],
             "category": row["category"],

@@ -64,6 +64,26 @@ def create_expense(user_id, amount, category, date, description):
         conn.close()
 
 
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Update one of this user's expenses; return True if a row changed.
+
+    Expects the same already-validated values as create_expense(). Returns
+    False, changing nothing, if the expense doesn't exist or belongs to
+    another user.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the user row for this email, or None if there is no such user."""
     conn = get_db()
