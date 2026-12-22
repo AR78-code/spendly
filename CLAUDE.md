@@ -18,6 +18,8 @@ venv/bin/python -m pytest                                          # all tests
 venv/bin/python -m pytest path/to/test_file.py::test_name          # one test
 ```
 
+Production runs on Railway with gunicorn, using the start command in `Procfile` (one worker, because SQLite and the `init_db()`/`seed_db()` calls at import shouldn't run in parallel processes). `DATABASE_PATH` overrides the database location; on Railway it points at a volume mounted at `/data`, and `SECRET_KEY` is set there. `railway up` deploys the current directory to the linked project. The local `expense_tracker.db` is never uploaded, so the live database is separate. `README.md` is the public description of the project; keep it in step with features and setup.
+
 Tests live in `tests/`. `tests/conftest.py` points `database.db.DB_PATH` at a temporary file before importing `app`, and reseeds it for every test, so tests never touch `expense_tracker.db`. Fixtures: `client`, `logged_in_client` (demo user), `demo_user_id`, `empty_user_id`. No linter or build step is configured.
 
 ## Current state
