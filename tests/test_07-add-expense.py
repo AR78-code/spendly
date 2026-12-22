@@ -734,10 +734,8 @@ class TestProfileLinks:
 # ------------------------------------------------------------------ #
 
 class TestPlaceholders:
-    def test_edit_route_still_placeholder(self, logged_in_client, urls):
-        resp = logged_in_client.get(urls["edit"])
-        assert resp.status_code == 200
-        assert "Step 8" in resp.get_data(as_text=True), "Edit should remain a Step 8 placeholder"
+    # The edit route was a placeholder here until Step 8 implemented it;
+    # tests/test_08-edit-expense.py covers it now.
 
     def test_delete_route_still_placeholder(self, logged_in_client, urls):
         resp = logged_in_client.get(urls["delete"])

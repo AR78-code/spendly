@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Add expense — Spendly{% endblock %}
+{% block title %}{{ form_title }} — Spendly{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/expense.css') }}">
@@ -17,8 +17,8 @@
     <div class="form-container">
 
         <div class="form-header">
-            <h1 class="form-title">Add expense</h1>
-            <p class="form-subtitle">Record what you spent, and where it went.</p>
+            <h1 class="form-title">{{ form_title }}</h1>
+            <p class="form-subtitle">{{ form_subtitle }}</p>
         </div>
 
         <div class="form-card">
@@ -26,7 +26,7 @@
             <div class="form-error" id="ex-error" role="alert">{{ error }}</div>
             {% endif %}
 
-            <form method="post" action="{{ url_for('add_expense') }}">
+            <form method="post" action="{{ form_action }}">
                 <div class="form-group">
                     <label for="ex-amount">Amount (₹)</label>
                     <input type="number" id="ex-amount" name="amount"
@@ -64,7 +64,7 @@
                 </div>
 
                 <div class="ex-actions">
-                    <button type="submit" class="btn-submit">Add expense</button>
+                    <button type="submit" class="btn-submit">{{ submit_label }}</button>
                     <a href="{{ url_for('profile') }}" class="ex-cancel">Cancel</a>
                 </div>
             </form>

@@ -4,7 +4,16 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash
 
 from database.db import (
@@ -14,9 +23,11 @@ from database.db import (
     get_user_by_email,
     init_db,
     seed_db,
+    update_expense,
 )
 from database.queries import (
     get_category_breakdown,
+    get_expense,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -229,11 +240,12 @@ def _parse_amount(raw):
 
 
 def _validate_expense(form, today):
-    """Check the add-expense form, stopping at the first problem.
+    """Check the add or edit expense form, stopping at the first problem.
 
     Returns (values, clean, error):
     - `values` holds the submitted strings, for re-filling the form;
-    - `clean` is a dict ready for create_expense(), or None on error;
+    - `clean` is a dict ready for create_expense() / update_expense(),
+      or None on error;
     - `error` is None, or a (field, message) pair naming the bad field.
     """
     values = {
@@ -276,11 +288,29 @@ def _validate_expense(form, today):
     return values, clean, None
 
 
-def _render_expense_form(values, today, error=None):
-    """Render the expense form; status 400 when re-shown with an error."""
+def _render_expense_form(values, today, error=None, *, expense_id=None):
+    """Render the add form, or the edit form when expense_id is given.
+
+    Status is 400 when the form is re-shown with an error, else 200.
+    """
     error_field, error_message = error or (None, None)
+    if expense_id is None:
+        text = {
+            "form_title": "Add expense",
+            "form_subtitle": "Record what you spent, and where it went.",
+            "form_action": url_for("add_expense"),
+            "submit_label": "Add expense",
+        }
+    else:
+        text = {
+            "form_title": "Edit expense",
+            "form_subtitle": "Fix the amount, category, date or note.",
+            "form_action": url_for("edit_expense", id=expense_id),
+            "submit_label": "Save changes",
+        }
     return render_template(
-        "add_expense.html",
+        "expense_form.html",
+        **text,
         form=values,
         categories=CATEGORIES,
         today=today.isoformat(),
@@ -362,14 +392,44 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    if _current_user() is None:
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    # Missing and someone else's expense both give 404, before any
+    # validation, so the response never reveals another user's expense ids.
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    today = date.today()
+
+    if request.method == "GET":
+        current = {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"] or "",
+        }
+        return _render_expense_form(current, today, expense_id=id)
+
+    values, clean, error = _validate_expense(request.form, today)
+    if error:
+        return _render_expense_form(values, today, error, expense_id=id)
+
+    # False if the expense vanished since get_expense() (e.g. deleted in
+    # another tab once Step 9 lands); don't claim an update that didn't happen.
+    if not update_expense(id, user_id, **clean):
+        abort(404)
+    flash("Expense updated.")
+    return redirect(url_for("profile"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
-
 
 @app.route("/expenses/<int:id>/delete")
 def delete_expense(id):

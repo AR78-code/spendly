@@ -57,7 +57,7 @@ def test_profile_with_stale_session_redirects_to_login(client):
 # ------------------------------------------------------------------ #
 
 
-_TX_KEYS = {"date", "description", "category", "amount"}
+_TX_KEYS = {"id", "date", "description", "category", "amount"}
 
 
 def test_recent_transactions_returns_all_demo_rows(demo_user_id):
@@ -84,11 +84,12 @@ def test_recent_transactions_empty_user_returns_empty_list(empty_user_id):
 def test_recent_transactions_scoped_to_user(demo_user_id, empty_user_id):
     conn = get_db()
     try:
-        conn.execute(
+        cursor = conn.execute(
             "INSERT INTO expenses (user_id, amount, category, date, description) "
             "VALUES (?, ?, ?, ?, ?)",
             (empty_user_id, 42.5, "Other", "2026-01-01", "Other user's expense"),
         )
+        other_id = cursor.lastrowid
         conn.commit()
     finally:
         conn.close()
@@ -99,6 +100,7 @@ def test_recent_transactions_scoped_to_user(demo_user_id, empty_user_id):
 
     assert get_recent_transactions(empty_user_id) == [
         {
+            "id": other_id,
             "date": "2026-01-01",
             "description": "Other user's expense",
             "category": "Other",
