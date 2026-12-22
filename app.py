@@ -20,6 +20,7 @@ from database.db import (
     CATEGORIES,
     create_expense,
     create_user,
+    delete_expense as db_delete_expense,
     get_user_by_email,
     init_db,
     seed_db,
@@ -300,6 +301,7 @@ def _render_expense_form(values, today, error=None, *, expense_id=None):
             "form_subtitle": "Record what you spent, and where it went.",
             "form_action": url_for("add_expense"),
             "submit_label": "Add expense",
+            "delete_url": None,
         }
     else:
         text = {
@@ -307,6 +309,7 @@ def _render_expense_form(values, today, error=None, *, expense_id=None):
             "form_subtitle": "Fix the amount, category, date or note.",
             "form_action": url_for("edit_expense", id=expense_id),
             "submit_label": "Save changes",
+            "delete_url": url_for("delete_expense", id=expense_id),
         }
     return render_template(
         "expense_form.html",
@@ -420,20 +423,35 @@ def edit_expense(id):
         return _render_expense_form(values, today, error, expense_id=id)
 
     # False if the expense vanished since get_expense() (e.g. deleted in
-    # another tab once Step 9 lands); don't claim an update that didn't happen.
+    # another tab); don't claim an update that didn't happen.
     if not update_expense(id, user_id, **clean):
         abort(404)
     flash("Expense updated.")
     return redirect(url_for("profile"))
 
 
-# ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
-# ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["GET", "POST"])
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    if _current_user() is None:
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    # Same 404 for missing and someone else's expense, as in edit_expense.
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    # GET only asks for confirmation; the delete itself needs a POST, since
+    # SameSite=Lax still sends the cookie on cross-site GET navigations.
+    if request.method == "GET":
+        return render_template("delete_expense.html", expense=expense)
+
+    # False if it was deleted since get_expense() (e.g. in another tab, or a
+    # resubmitted confirmation); don't claim a delete that didn't happen.
+    if not db_delete_expense(id, user_id):
+        abort(404)
+    flash("Expense deleted.")
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

@@ -1064,9 +1064,9 @@ class TestRegressions:
         assert AMOUNT_ERROR in page_text(resp)
         assert posting_forms(resp, urls["add"])
 
-    def test_delete_route_still_placeholder(self, logged_in_client, urls):
+    def test_delete_route_get_only_confirms(self, logged_in_client, urls, demo_user_id):
+        # Delete was a placeholder until Step 9; GET must still change nothing.
         resp = logged_in_client.get(urls["delete"])
         assert resp.status_code == 200
-        assert "Step 9" in resp.get_data(as_text=True), (
-            "Delete should remain a Step 9 placeholder"
-        )
+        assert "Delete expense" in resp.get_data(as_text=True)
+        assert get_expense(1, demo_user_id) is not None

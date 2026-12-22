@@ -84,6 +84,24 @@ def update_expense(expense_id, user_id, amount, category, date, description):
         conn.close()
 
 
+def delete_expense(expense_id, user_id):
+    """Delete one of this user's expenses; return True if a row was deleted.
+
+    Returns False, deleting nothing, if the expense doesn't exist or belongs
+    to another user.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the user row for this email, or None if there is no such user."""
     conn = get_db()

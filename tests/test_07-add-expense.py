@@ -730,17 +730,25 @@ class TestProfileLinks:
 
 
 # ------------------------------------------------------------------ #
-# Out-of-scope routes stay placeholders                               #
+# Later steps' routes                                                 #
 # ------------------------------------------------------------------ #
 
-class TestPlaceholders:
-    # The edit route was a placeholder here until Step 8 implemented it;
-    # tests/test_08-edit-expense.py covers it now.
+class TestLaterRoutes:
+    # Edit (Step 8) and delete (Step 9) were placeholders when this step
+    # landed; their own test files cover them now.
 
-    def test_delete_route_still_placeholder(self, logged_in_client, urls):
+    def test_delete_route_get_only_confirms(self, logged_in_client, urls, demo_user_id):
         resp = logged_in_client.get(urls["delete"])
         assert resp.status_code == 200
-        assert "Step 9" in resp.get_data(as_text=True), "Delete should remain a Step 9 placeholder"
+        assert "Delete expense" in resp.get_data(as_text=True)
+        conn = get_db()
+        try:
+            row = conn.execute(
+                "SELECT id FROM expenses WHERE id = 1 AND user_id = ?", (demo_user_id,)
+            ).fetchone()
+        finally:
+            conn.close()
+        assert row is not None, "GET on the delete route must not delete"
 
 
 # ------------------------------------------------------------------ #
