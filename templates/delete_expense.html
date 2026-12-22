@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Delete expense — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expense.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="form-page">
+    <div class="form-container">
+
+        <div class="form-header">
+            <h1 class="form-title">Delete expense</h1>
+            <p class="form-subtitle">This can't be undone.</p>
+        </div>
+
+        <div class="form-card">
+            <dl class="ex-summary">
+                <div class="ex-summary-row">
+                    <dt>Description</dt>
+                    <dd>{{ expense.description or expense.category }}</dd>
+                </div>
+                <div class="ex-summary-row">
+                    <dt>Amount</dt>
+                    <dd class="ex-summary-amount">{{ "₹{:,.2f}".format(expense.amount) }}</dd>
+                </div>
+                <div class="ex-summary-row">
+                    <dt>Category</dt>
+                    <dd>{{ expense.category }}</dd>
+                </div>
+                <div class="ex-summary-row">
+                    <dt>Date</dt>
+                    <dd><time datetime="{{ expense.date }}">{{ expense.date|display_date }}</time></dd>
+                </div>
+            </dl>
+
+            <form method="post" action="{{ url_for('delete_expense', id=expense.id) }}">
+                <div class="ex-actions">
+                    <button type="submit" class="btn-submit ex-btn-danger">Delete expense</button>
+                    <a href="{{ url_for('profile') }}" class="ex-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

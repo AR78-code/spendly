@@ -68,6 +68,12 @@
                     <a href="{{ url_for('profile') }}" class="ex-cancel">Cancel</a>
                 </div>
             </form>
+
+            {% if delete_url %}
+            <p class="ex-delete">
+                <a href="{{ delete_url }}" class="ex-delete-link">Delete this expense</a>
+            </p>
+            {% endif %}
         </div>
 
     </div>

@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ */
-/* Expense form (add, and edit in Step 8)                              */
+/* Expense form (add and edit) and the delete confirmation page        */
 /* The page, card, header and error box use the shared form-page,      */
 /* form-card, form-header and form-error classes in style.css.         */
 /* ------------------------------------------------------------------ */
@@ -43,6 +43,63 @@
 .ex-cancel:hover {
     color: var(--ink);
     text-decoration: underline;
+}
+
+/* Edit form only: link to the delete confirmation page */
+.ex-delete {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+}
+
+.ex-delete-link {
+    font-size: 0.875rem;
+    color: var(--danger);
+}
+
+.ex-delete-link:hover { text-decoration: underline; }
+
+/* Delete confirmation page */
+.ex-summary {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-sm);
+    background: var(--danger-light);
+}
+
+.ex-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--danger-border);
+}
+
+.ex-summary-row:first-child { border-top: none; }
+
+.ex-summary dt {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+}
+
+.ex-summary dd {
+    min-width: 0;
+    text-align: right;
+    font-weight: 500;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.ex-summary-amount { font-variant-numeric: tabular-nums; }
+
+.btn-submit.ex-btn-danger { background: var(--danger); }
+.btn-submit.ex-btn-danger:hover { background: var(--danger); filter: brightness(0.88); }
+.btn-submit.ex-btn-danger:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

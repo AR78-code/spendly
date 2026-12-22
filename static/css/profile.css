@@ -156,7 +156,7 @@
 .pf-tx:first-child { border-top: none; padding-top: 0; }
 .pf-tx:last-child { padding-bottom: 0; }
 
-/* Grows so the amount and Edit link sit together on the right. */
+/* Grows so the amount and the Edit/Delete links sit together on the right. */
 .pf-tx-main { flex: 1; min-width: 0; }
 
 .pf-tx-desc {
@@ -183,8 +183,15 @@
     font-variant-numeric: tabular-nums;
 }
 
-.pf-tx-edit {
+.pf-tx-actions {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.pf-tx-edit,
+.pf-tx-delete {
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--ink-muted);
@@ -200,6 +207,17 @@
 .pf-tx-edit:focus-visible {
     color: var(--accent);
     outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.pf-tx-delete:hover {
+    color: var(--danger);
+    text-decoration: underline;
+}
+
+.pf-tx-delete:focus-visible {
+    color: var(--danger);
+    outline: 2px solid var(--danger);
     outline-offset: 1px;
 }
 
